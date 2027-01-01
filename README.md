@@ -4,7 +4,7 @@ A dependency-free JavaScript context menu with a Fluent-style light and dark the
 
 ## Try the demo
 
-Open [example.html](example.html) in a browser. Click or right-click the center button or a corner button. Each opening generates a different number of projects and folders. Scroll to a project, hover over **Move to**, then choose a folder. The event log shows which handler ran.
+[Open the live demo](https://superawdi.github.io/ctx-menu/). Click or right-click the center button or a corner button. Each opening generates a different number of projects and folders. Scroll to a project, hover over **Move to**, then choose a folder. The event log shows which handler ran.
 
 ## Quick start
 
