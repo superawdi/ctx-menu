@@ -1,0 +1,74 @@
+ul.cmenu[data-ctx-v2] {
+  position: fixed;
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(215px, 100% - 16px);
+  margin: 0;
+  padding: 4px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  list-style: none;
+  color-scheme: var(--ctx-scheme, light dark);
+  background: var(--ctx-surface, light-dark(#fcfcfd,#29292c));
+  color: var(--ctx-text, light-dark(#202126,#fafafa));
+  border: 1px solid var(--ctx-border, light-dark(#0002,#fff2));
+  border-radius: var(--ctx-radius, 9px);
+  box-shadow: var(--ctx-shadow, 0 10px 28px #0002, 0 2px 5px #0001);
+  font: 14px/20px "Segoe UI", sans-serif;
+  text-align: left;
+  z-index: 1;
+}
+ul.cmenu-container[data-ctx-v2] { z-index: var(--ctx-layer, 999999); }
+ul.cmenu[data-ctx-v2][hidden] { display: none; }
+[data-ctx-v2] > li.menuItem {
+  box-sizing: border-box;
+  position: relative;
+  padding: 8px 32px 8px 10px;
+  min-height: 36px;
+  border: none;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  cursor: default;
+  user-select: none;
+  background: transparent;
+  color: inherit;
+}
+[data-ctx-v2] > .menuItem > span:first-child {
+  display: inline-block;
+  width: 28px;
+  text-align: center;
+  margin-right: 5px;
+  pointer-events: none;
+}
+[data-ctx-v2] > li.menuItem:is(:hover,:focus-visible,[aria-expanded=true]):not(.disabled,.separator,[aria-disabled=true]) {
+  background: var(--ctx-hover, light-dark(#0000000c,#ffffff16)) !important;
+  color: var(--ctx-text, light-dark(#202126,#fafafa)) !important;
+}
+[data-ctx-v2]:focus, [data-ctx-v2] > li:focus { outline: none; }
+[data-ctx-v2] > li.menuItem:focus-visible {
+  outline: 2px solid var(--ctx-accent,#4086dc);
+  outline-offset: -2px;
+}
+[data-ctx-v2] > li.menuItem:is(.disabled,[aria-disabled=true]) { opacity: .45; }
+[data-ctx-v2] > li.menuItem.separator {
+  margin: 5px;
+  padding: 0;
+  min-height: 1px;
+  height: 1px;
+  background: var(--ctx-border, light-dark(#0002,#fff2));
+}
+[data-ctx-v2] > li.menuItem.submenu::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  right: 13px;
+  top: calc(50% - 4px);
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  opacity: .7;
+}
+[data-ctx-v2] > li.submenu.edge-left::after { transform: rotate(225deg); }

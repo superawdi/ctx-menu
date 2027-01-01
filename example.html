@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Context menu playground</title>
+  <link rel="stylesheet" href="ctx-menu.css" />
+  <style>
+    body {
+      margin: 0;
+      background:
+        radial-gradient(#cddaea 1px, transparent 1px) 0 0/18px 18px,
+        #eff5fd;
+      color: #152949;
+      font:
+        15px/1.5 "Segoe UI",
+        sans-serif;
+    }
+    main {
+      width: min(510px, 90vw);
+      margin: auto;
+      padding: 85px 0;
+      min-height: 100dvh;
+      box-sizing: border-box;
+      display: grid;
+      align-content: center;
+    }
+    h1 {
+      font:
+        600 clamp(30px, 6vw, 48px)/1.1 "Segoe UI Variable Display",
+        "Segoe UI",
+        sans-serif;
+      letter-spacing: -0.05em;
+      margin: 12px 0;
+    }
+    p {
+      margin: 0 0 26px;
+      color: #425978;
+    }
+    small {
+      font:
+        bold 12px Consolas,
+        monospace;
+      letter-spacing: 0.14em;
+      color: #175ac4;
+    }
+    button,
+    section {
+      background: white;
+      border: 1px solid #cfdbec;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px #1834580b;
+    }
+    button {
+      cursor: pointer;
+      padding: 12px 16px;
+      color: #19477e;
+      font:
+        600 14px "Segoe UI",
+        sans-serif;
+    }
+    button:hover {
+      background: #dfebff;
+    }
+    .edge {
+      position: fixed;
+      margin: 8px;
+    }
+    .right {
+      right: 0;
+    }
+    .bottom {
+      bottom: 0;
+    }
+    .top {
+      top: 0;
+    }
+    .left {
+      left: 0;
+    }
+    #open {
+      background: #155acc;
+      color: white;
+      border: 0;
+      padding: 15px;
+      font-size: 16px;
+    }
+    #open:hover {
+      background: #1049ac;
+    }
+    section {
+      margin-top: 22px;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid #e4ebf4;
+    }
+    header button {
+      padding: 5px 9px;
+      box-shadow: none;
+      border: none;
+    }
+    output {
+      display: block;
+      padding: 15px;
+      height: 125px;
+      overflow: auto;
+      font:
+        13px/1.8 Consolas,
+        monospace;
+      color: #375578;
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <button class="edge top left">↖ Top left</button>
+  <button class="edge top right">Top right ↗</button>
+  <button class="edge bottom left">↙ Bottom left</button>
+  <button class="edge bottom right">Bottom right ↘</button>
+  <main>
+    <small>INTERACTION LAB / 02</small>
+    <h1>Context menu</h1>
+    <p>
+      Right-click anywhere or try a corner. Scroll to a project, then open
+      <b>Move to</b> for another long list. Use the arrow keys to explore and
+      Esc to dismiss.
+    </p>
+    <button id="open">Open test menu</button>
+    <section>
+      <header>
+        <strong>Event log</strong><button id="clear">Clear</button>
+      </header>
+      <output aria-live="polite">Waiting for a menu…</output>
+    </section>
+  </main>
+  <script src="ctx-menu.js"></script>
+  <script>
+    const output = document.querySelector("output");
+    document.querySelector("#clear").onclick = () => output.replaceChildren();
+    function log(message) {
+      const line = document.createElement("div");
+      line.textContent = new Date().toLocaleTimeString() + "  " + message;
+      output.prepend(line);
+    }
+    function report(source, e, event, item, u) {
+      const label = document.createElement("div");
+      label.innerHTML = item.text;
+      log(
+        source +
+          " · " +
+          event.type +
+          " → " +
+          e.type +
+          " · " +
+          label.textContent +
+          " · " +
+          (u === e.currentTarget.parentElement
+            ? u.className
+            : "parent mismatch"),
+      );
+    }
+    function fallback(e, event, item, u) {
+      report("Fallback", e, event, item, u);
+    }
+    function local(e, event, item, u) {
+      report("Item", e, event, item, u);
+    }
+    const destinations =()=> Array.from({ length: (Math.floor(Math.random() * (80 - 5 + 1)) + 5) }, (_, i) => ({
+      text: "<span>▤</span>Folder " + (i + 1),
+      onClick: local,
+    }));
+    const items =()=> [
+      { text: "<span>↗</span>Open", onClick: local },
+      { text: "<span>⧉</span>Copy" },
+      { text: "<span>▣</span>Paste", css: "disabled" },
+      { text: "", css: "separator" },
+      { text: "<span>→</span>Move to", menu: destinations() },
+      ...Array.from({ length: (Math.floor(Math.random() * (80 - 5 + 1)) + 5) }, (_, i) => ({
+        text: "<span>▱</span>Project " + (i + 1),
+        menu: [
+          { text: "<span>↗</span>View project" },
+          { text: "<span>→</span>Move to", menu: destinations() },
+          { text: "<span>✎</span>Rename", onClick: local },
+        ],
+      })),
+    ];
+    document.querySelectorAll(".edge,#open").forEach((button) => {
+      button.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        const ul = SetContextMenu(event, items(), fallback);
+        if (ul) log("Opened · " + ul.children.length + " rows");
+      });
+    });
+    // document.addEventListener("contextmenu", (event) => {
+    //   const ul = SetContextMenu(event, items, fallback);
+    //   if (ul) log("Opened · " + ul.children.length + " rows");
+    // });
+    document.querySelectorAll(".edge,#open").forEach((button) => {
+      button.onclick = (e) => {
+        e.stopPropagation();
+        const r = button.getBoundingClientRect();
+        const corner = button.matches(".edge");
+        button.dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            clientX: corner
+              ? r.left < 10
+                ? 9
+                : innerWidth - 9
+              : innerWidth / 2,
+            clientY: corner ? (r.top < 10 ? 9 : innerHeight - 9) : r.bottom,
+          }),
+        );
+      };
+    });
+  </script>
+</html>
