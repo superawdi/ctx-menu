@@ -77,7 +77,3 @@ Menus attach to the document body. Set variables on `:root` or `body` so every l
 ```
 
 The default theme follows the system using CSS `light-dark()`. Choose a layer that fits your application's modal and dropdown stack. The default is 999999.
-
-## GitHub Pages
-
-When publishing from the root of the main branch, use the path `/ctx-menu/example.html` on your GitHub Pages domain. Keep the script and stylesheet alongside the HTML file.
